@@ -17,7 +17,7 @@ VOICEVOX/COEIROINK 風 TTS コアの Rust ポート。PyO3 + maturin で Python 
 
 ## Python API の構造（間違えやすい）
 
-- Python API の表面は `src/lib.rs` で組み立てる。サブモジュール 3 つ（`model`、`query_manager`、`coeiro_manager`）はそれぞれ固有の `#[pymodule]` 関数を持ち、`src/lib.rs` の `register_submodule` で手動登録する。pyclass / pyfunction を追加したら、そのモジュールの `#[pymodule]` 関数を更新する（反映には `maturin develop` の再実行が必要）。
+- Python API の表面は `src/lib.rs` で組み立てる。サブモジュール 4 つ（`model`、`query_manager`、`coeiro_manager`、`openjtalk`）はそれぞれ固有の `#[pymodule]` 関数を持ち、`src/lib.rs` の `register_submodule` で手動登録する。`openjtalk` は pyopenjtalk 互換の4関数（`extract_fullcontext` / `create_user_dict` / `set_user_dict` / `unset_user_dict`）を公開し、実体は `espnet_burn::openjtalk`（openjtalk-rs の再公開）。pyclass / pyfunction を追加したら、そのモジュールの `#[pymodule]` 関数を更新する（反映には `maturin develop` の再実行が必要）。
 - サブモジュールはフルネーム（`coeirocore_rs.model` など）で `PyModule::new` し、**`sys.modules` 辞書そのもの**に set する必要がある。親への属性追加だけ、や `sys.__dict__` への set では `from coeirocore_rs.model import X` が ModuleNotFoundError になる（`sys.modules` は `sys.__dict__["modules"]` という別辞書）。実装は `src/lib.rs` 参照。
 - `#[pyclass(from_py_object)]` 型のメソッドは Python オブジェクトを `&Bound<'_, T>` で受け取り `.extract::<T>()` で取り出す（`src/query_manager.rs` の `query2tokens_prosody` 参照）。
 - pyclass のフィールド名は Python 側ではキャメルケース、Rust 側ではスネークケースで、`#[pyo3(get, set, name = "...")]` で exposure される（`src/model.rs`: `speedScale`、`prePhonemeLength` など）。どちらか一方の名前を盲目的にリネームしないこと。Python 側のコンストラクタ呼び出し形は `tests/helpers.py` 参照。
@@ -30,7 +30,7 @@ VOICEVOX/COEIROINK 風 TTS コアの Rust ポート。PyO3 + maturin で Python 
 
 ## espnet-burn / 後処理（Python 元実装との差異）
 
-- `espnet-burn`（git: hydriod/espnet-burn v0.2、lib 名 `espnet_burn`。API はそちらを正とする）の `tts::inference::Text2Speech` を `burn::backend::flex::Flex`（CPU のみ）で使う。`use_gpu=True` は未対応でエラーを返す（Wgpu/Cuda は未移植）。OpenJTalk の辞書は `OPEN_JTALK_DICT_DIR`（または実行ファイル同階）に無ければ、実行時の初回使用時に自動ダウンロードされる（`espnet-burn` の `openjtalk/dict.rs` 参照）。
+- `espnet-burn`（git: hydriod/espnet-burn v0.2、`feature/openjtalk-rs-split` ブランチ指定、lib 名 `espnet_burn`。API はそちらを正とする）の `tts::inference::Text2Speech` を `burn::backend::flex::Flex`（CPU のみ）で使う。`use_gpu=True` は未対応でエラーを返す（Wgpu/Cuda は未移植）。OpenJTalk 本体は同ブランチで別クレート `openjtalk-rs` に分離されており、辞書は `OPEN_JTALK_DICT_DIR`（または実行ファイル同階）に無ければ、実行時の初回使用時に自動ダウンロードされる（`openjtalk-rs` の `dict.rs` 参照）。
 - `AudioManager` の後処理は Python 元実装（librosa / pyworld / resampy）を近似実装に置き換えている: `trim` はフレーム RMS 基準の近似、`pitch_intonation` は `rsworld` クレート（WORLD C ライブラリ）、`resampling` は `rubato` の同期 FFT リサンプラー。`tests/test_audio_manager.py` は近似前提の緩い検証になっている。
 - synthesis / `EspnetModel` はモデルファイル（`.pth` + `config.yaml`）が必要なためテスト対象外。ローカルにモデルがある環境でのみ手動 E2E。
 
