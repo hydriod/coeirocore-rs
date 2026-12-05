@@ -1,6 +1,7 @@
 use pyo3::prelude::*;
 pub mod coeiro_manager;
 pub mod model;
+pub mod openjtalk;
 pub mod query_manager;
 
 /// サブモジュールをフルネーム(例: "coeirocore_rs.model")で sys.modules に登録し、
@@ -38,6 +39,7 @@ fn coeirocore_rs(py: Python, m: &Bound<'_, PyModule>) -> PyResult<()> {
         "coeiro_manager",
         crate::coeiro_manager::coeiro_manager,
     )?;
+    register_submodule(py, m, "openjtalk", crate::openjtalk::openjtalk)?;
 
     Ok(())
 }

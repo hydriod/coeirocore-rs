@@ -2347,18 +2347,14 @@ checksum = "d817e038c30374a4bcb22f94d0a8a0e216958d4c3dcde369b1439fec4bdda6e6"
 [[package]]
 name = "espnet-burn"
 version = "0.2.0"
-source = "git+https://github.com/hydriod/espnet-burn#e7aaf97c7bedaa7495891750ba4fff0ad6dcd1c5"
+source = "git+https://github.com/hydriod/espnet-burn?branch=feature%2Fopenjtalk-rs-split#624d1a39c2a2a95562477a52c2e540532ab229a3"
 dependencies = [
  "burn",
  "burn-store",
- "cxx",
- "cxx-build",
- "flate2",
+ "openjtalk-rs",
  "regex",
  "serde",
- "tar 0.2.14",
  "thiserror 2.0.21",
- "ureq 3.5.0",
  "yaml_serde",
 ]
 
@@ -4026,6 +4022,19 @@ checksum = "1e68317604e77e53b85896388e1a803c1d21b74c899ec9e5e1112db90735edd7"
 dependencies = [
  "cc",
  "pkg-config",
+]
+
+[[package]]
+name = "openjtalk-rs"
+version = "0.1.0"
+source = "git+https://github.com/hydriod/openjtalk-rs#81bd040ad70b9b76715e4a3b3e79f04fcab55678"
+dependencies = [
+ "cxx",
+ "cxx-build",
+ "flate2",
+ "tar 0.2.14",
+ "thiserror 2.0.21",
+ "ureq 3.5.0",
 ]
 
 [[package]]
