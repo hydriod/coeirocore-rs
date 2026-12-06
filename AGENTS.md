@@ -12,7 +12,7 @@ VOICEVOX/COEIROINK 風 TTS コアの Rust ポート。PyO3 + maturin で Python 
 - 移植元 `coeirocore` が import できる環境では query_manager の差分比較 7 ケースが追加実行され、無い環境では skip する（skip は正常）。`tests/test_openjtalk.py` は Open JTalk 辞書が解決できない環境でモジュールごと skip する。
 - `maturin develop` は呼んだ maturin ではなく解決先の Python（デフォルトでは conda 等のグローバル環境）に入る。プロジェクト `.venv` に入れるなら venv を activate するか `maturin develop -i <.venv の python>` を使う。
 - クレートは `cdylib` のみ（`Cargo.toml` の `[lib]`）。単体の Rust バイナリは無い。
-- CI（`.github/workflows/CI.yml`）は maturin 自動生成なので手で編集しない。再生成は `maturin generate-ci github`。タグ push で全プラットフォームの wheel をビルドする。
+- CI（`.github/workflows/CI.yml`）は maturin 自動生成なので手で編集しない。再生成は `maturin generate-ci github`。タグ push で全プラットフォームの wheel をビルドする。手書きの `merge-main.yml`（release push → pytest → main マージ → version タグ）と `tag-main.yml`（main push → version タグ）は編集可。GITHUB_TOKEN の push は他の workflow を起動しないため、release→main→タグの連鎖は `merge-main.yml` 内で完結させている。
 
 ## Python API の構造
 
@@ -31,7 +31,7 @@ VOICEVOX/COEIROINK 風 TTS コアの Rust ポート。PyO3 + maturin で Python 
 
 ## espnet-burn / 後処理（Python 元実装との差異）
 
-- `espnet-burn`（git: hydriod/espnet-burn v0.2、`feature/openjtalk-rs-split` ブランチ、lib 名 `espnet_burn`）の `tts::inference::Text2Speech` を `burn::backend::flex::Flex`（CPU のみ）で使う。`use_gpu=True` は未対応でエラー。OpenJTalk 本体は別クレート `openjtalk-rs` で、辞書は `OPEN_JTALK_DICT_DIR`（または実行ファイル同階）に無ければ初回使用時に自動ダウンロードされる（`openjtalk-rs` の `dict.rs`）。
+- `espnet-burn`（git: hydriod/espnet-burn v0.3、ブランチ指定なし、lib 名 `espnet_burn`）の `tts::inference::Text2Speech` を `burn::backend::flex::Flex`（CPU のみ）で使う。`use_gpu=True` は未対応でエラー。OpenJTalk 本体は別クレート `openjtalk-rs` v0.1 で、辞書は `OPEN_JTALK_DICT_DIR`（または実行ファイル同階）に無ければ初回使用時に自動ダウンロードされる（`openjtalk-rs` の `dict.rs`）。
 - `AudioManager` の後処理は Python 元実装（librosa / pyworld / resampy）を近似している: `trim` はフレーム RMS 基準、`pitch_intonation` は `rsworld`（WORLD C ライブラリ）、`resampling` は `rubato` の同期 FFT。`tests/test_audio_manager.py` は近似前提の緩い検証。
 - synthesis / `EspnetModel` はモデルファイル（`.pth` + `config.yaml`）が必要でテスト対象外。モデルがある環境でのみ手動 E2E。
 

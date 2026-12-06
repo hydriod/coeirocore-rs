@@ -1,0 +1,84 @@
+name: release を main にマージ
+
+on:
+  push:
+    branches:
+      - release
+
+permissions:
+  contents: write
+
+concurrency:
+  group: merge-release-into-main
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: チェックアウト
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: uv のセットアップ
+        uses: astral-sh/setup-uv@v7
+        with:
+          version: "latest"
+          enable-cache: true
+          cache-dependency-glob: "pyproject.toml"
+          python-version: "3.12"
+
+      - name: Rust のセットアップ
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cargo キャッシュ
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            target
+          key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-cargo-
+
+      - name: uv で仮想環境を作成し依存関係をインストール
+        run: |
+          uv sync
+
+      - name: pytest
+        run: uv run --no-sync pytest
+
+  merge-and-tag:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - name: チェックアウト
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: main へマージして push
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          git checkout -B main origin/main
+          git merge --no-ff "$GITHUB_SHA" -m "release ブランチを main にマージ"
+          git push origin main
+
+      # GITHUB_TOKEN の push では tag-main.yml が起動しないため、ここでタグも付与する
+      - name: version タグを付与
+        run: |
+          VERSION="$(awk -F'"' '/^version[[:space:]]*=/ {print $2; exit}' Cargo.toml)"
+          if [ -z "$VERSION" ]; then
+            echo "Cargo.toml から version を取得できませんでした" >&2
+            exit 1
+          fi
+          if git ls-remote --exit-code --tags origin "refs/tags/$VERSION" >/dev/null 2>&1; then
+            echo "タグ $VERSION は既に存在するためスキップします"
+            exit 0
+          fi
+          git tag -a "$VERSION" -m "Release $VERSION"
+          git push origin "$VERSION"
