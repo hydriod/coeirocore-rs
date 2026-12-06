@@ -10,7 +10,7 @@ use pyo3::prelude::*;
 /// pyopenjtalk の挙動と等価。openjtalk-rs 側の定義を参照）。
 #[pyfunction]
 fn extract_fullcontext(text: String) -> PyResult<Vec<String>> {
-    espnet_burn::openjtalk::run_frontend(&text, false).map_err(|e| {
+    openjtalk_rs::openjtalk::run_frontend(&text, false).map_err(|e| {
         PyRuntimeError::new_err(format!("フルコンテキストラベルの抽出に失敗しました: {e}"))
     })
 }
@@ -24,7 +24,7 @@ fn create_user_dict(csv_path: String, dict_path: String) -> PyResult<()> {
             "ファイルが存在しません: {csv_path}"
         )));
     }
-    espnet_burn::openjtalk::mecab_dict_index(Path::new(&csv_path), Path::new(&dict_path))
+    openjtalk_rs::openjtalk::mecab_dict_index(Path::new(&csv_path), Path::new(&dict_path))
         .map_err(|e| PyRuntimeError::new_err(format!("ユーザー辞書の作成に失敗しました: {e}")))
 }
 
@@ -37,7 +37,7 @@ fn set_user_dict(dict_path: String) -> PyResult<()> {
             "ファイルが存在しません: {dict_path}"
         )));
     }
-    espnet_burn::openjtalk::set_user_dict(Path::new(&dict_path))
+    openjtalk_rs::openjtalk::set_user_dict(Path::new(&dict_path))
         .map_err(|e| PyRuntimeError::new_err(format!("ユーザー辞書の適用に失敗しました: {e}")))
 }
 
@@ -45,7 +45,7 @@ fn set_user_dict(dict_path: String) -> PyResult<()> {
 /// ユーザー辞書の適用を解除する。
 #[pyfunction]
 fn unset_user_dict() -> PyResult<()> {
-    espnet_burn::openjtalk::unset_user_dict()
+    openjtalk_rs::openjtalk::unset_user_dict()
         .map_err(|e| PyRuntimeError::new_err(format!("ユーザー辞書の解除に失敗しました: {e}")))
 }
 

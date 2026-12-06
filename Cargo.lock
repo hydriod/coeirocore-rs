@@ -1105,12 +1105,13 @@ dependencies = [
 
 [[package]]
 name = "coeirocore-rs"
-version = "0.1.0"
+version = "0.2.0"
 dependencies = [
  "burn",
  "espnet-burn",
  "glob",
  "numpy",
+ "openjtalk-rs",
  "pyo3",
  "rsworld",
  "rsworld-sys",
@@ -2346,8 +2347,8 @@ checksum = "d817e038c30374a4bcb22f94d0a8a0e216958d4c3dcde369b1439fec4bdda6e6"
 
 [[package]]
 name = "espnet-burn"
-version = "0.2.0"
-source = "git+https://github.com/hydriod/espnet-burn?branch=feature%2Fopenjtalk-rs-split#624d1a39c2a2a95562477a52c2e540532ab229a3"
+version = "0.3.0"
+source = "git+https://github.com/hydriod/espnet-burn#eb712fc7d30f7be80d7f8f4038af96445ee7b4c9"
 dependencies = [
  "burn",
  "burn-store",
